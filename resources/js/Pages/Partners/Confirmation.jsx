@@ -36,6 +36,7 @@ export default function PartnerConfirmation({ submission }) {
             description="Récapitulatif de votre candidature de partenariat avec Keynis Trading & Logistics Group."
         >
             <PageHero
+                image="handshake"
                 eyebrow="Confirmation"
                 title="Votre candidature a bien été enregistrée"
                 description="Notre équipe sourcing reviendra vers vous. Conservez cette fiche comme preuve de votre candidature."

@@ -32,6 +32,12 @@ class AssetController extends Controller
                 'category',
                 fn ($q) => $q->where('slug', $slug)
             ))
+            ->when($request->q, fn ($query, $term) => $query->where(
+                fn ($q) => $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('brand', 'like', "%{$term}%")
+                    ->orWhere('model', 'like', "%{$term}%")
+                    ->orWhere('location', 'like', "%{$term}%")
+            ))
             ->with('category:id,name,slug,family')
             ->latest()
             ->paginate(12)
@@ -40,7 +46,7 @@ class AssetController extends Controller
         return Inertia::render('Assets/Index', [
             'assets' => $assets,
             'categories' => AssetCategory::orderBy('name')->get(['id', 'name', 'slug', 'family']),
-            'filters' => $request->only(['family', 'category']),
+            'filters' => $request->only(['family', 'category', 'q']),
         ]);
     }
 
@@ -55,7 +61,7 @@ class AssetController extends Controller
             ->where('category_id', $asset->category_id)
             ->where('id', '!=', $asset->id)
             ->limit(4)
-            ->get(['id', 'name', 'brand', 'model', 'photos']);
+            ->get(['id', 'name', 'brand', 'model', 'year', 'photos', 'price_per_day', 'price_per_mission', 'indicative_price']);
 
         return Inertia::render('Assets/Show', [
             'asset' => $asset,

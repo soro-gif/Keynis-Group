@@ -13,16 +13,17 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Barlow', ...defaultTheme.fontFamily.sans],
+                display: ['"Barlow Semi Condensed"', 'Barlow', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 keynis: {
-                    navy: '#0B1E4D',
-                    'navy-dark': '#071433',
-                    'navy-light': '#1B3572',
-                    red: '#D32031',
-                    'red-dark': '#A5171F',
-                    gray: '#F4F6FA',
+                    navy: '#0A1C5A',
+                    'navy-dark': '#06103A',
+                    'navy-light': '#16296E',
+                    red: '#DA0910',
+                    'red-dark': '#A8070D',
+                    gray: '#EEF0F4',
                 },
             },
         },

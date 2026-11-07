@@ -8,6 +8,8 @@ const nav = [
     { label: 'Catégories produits', href: '/admin/categories-produits' },
     { label: 'Actifs', href: '/admin/actifs' },
     { label: 'Partenaires', href: '/admin/partenaires' },
+    { label: "Offres d'emploi", href: '/admin/recrutement/offres' },
+    { label: 'Candidatures', href: '/admin/recrutement/candidatures' },
     { label: 'Messages', href: '/admin/messages' },
 ];
 

@@ -13,7 +13,8 @@
     ['route' => 'partners.index', 'changefreq' => 'weekly', 'priority' => '0.7'],
     ['route' => 'market-watch.index', 'changefreq' => 'daily', 'priority' => '0.7'],
     ['route' => 'projects.index', 'changefreq' => 'weekly', 'priority' => '0.7'],
-    ['route' => 'contact', 'changefreq' => 'monthly', 'priority' => '0.6'],
+    ['route' => 'careers.index', 'changefreq' => 'weekly', 'priority' => '0.7'],
+    ['route' => 'contact','changefreq' => 'monthly', 'priority' => '0.6'],
 ] as $page)
     <url>
         <loc>{{ route($page['route']) }}</loc>

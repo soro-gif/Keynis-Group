@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MarketWatchController;
@@ -38,7 +39,11 @@ Route::post('/partenaires', [PartnerController::class, 'store'])->name('partners
 Route::get('/partenaires/confirmation', [PartnerController::class, 'confirmation'])->name('partners.confirmation');
 Route::post('/partenaires/confirmation/confirm', [PartnerController::class, 'confirm'])->name('partners.confirmation.confirm')->middleware('throttle:10,1');
 
-Route::get('/market-watch', [MarketWatchController::class, 'index'])->name('market-watch.index');
+Route::get('/recrutement', [CareerController::class, 'index'])->name('careers.index');
+Route::post('/recrutement/candidature', [CareerController::class, 'apply'])->name('careers.apply')->middleware('throttle:5,1');
+Route::get('/recrutement/{jobOffer:slug}', [CareerController::class, 'show'])->name('careers.show');
+
+Route::get('/market-watch',[MarketWatchController::class, 'index'])->name('market-watch.index');
 Route::get('/market-watch/{slug}', [MarketWatchController::class, 'show'])->name('market-watch.show');
 
 Route::get('/projets', [ProjectController::class, 'index'])->name('projects.index');

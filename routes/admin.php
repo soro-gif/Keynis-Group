@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\JobApplicationController;
+use App\Http\Controllers\Admin\JobOfferController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
@@ -49,7 +51,22 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::patch('/partenaires/{partner}', [PartnerController::class, 'update'])->name('partners.update');
     Route::delete('/partenaires/{partner}', [PartnerController::class, 'destroy'])->name('partners.destroy');
 
-    Route::get('/messages', [ContactController::class, 'index'])->name('contacts.index');
+    Route::get('/recrutement/offres', [JobOfferController::class, 'index'])->name('job-offers.index');
+    Route::get('/recrutement/offres/create', [JobOfferController::class, 'create'])->name('job-offers.create');
+    Route::post('/recrutement/offres', [JobOfferController::class, 'store'])->name('job-offers.store');
+    Route::get('/recrutement/offres/{jobOffer}/edit', [JobOfferController::class, 'edit'])->name('job-offers.edit');
+    Route::put('/recrutement/offres/{jobOffer}', [JobOfferController::class, 'update'])->name('job-offers.update');
+    Route::delete('/recrutement/offres/{jobOffer}', [JobOfferController::class, 'destroy'])->name('job-offers.destroy');
+
+    Route::get('/recrutement/candidatures', [JobApplicationController::class, 'index'])->name('job-applications.index');
+    Route::get('/recrutement/candidatures/{jobApplication}', [JobApplicationController::class, 'show'])->name('job-applications.show');
+    Route::get('/recrutement/candidatures/{jobApplication}/fichier/{type}', [JobApplicationController::class, 'download'])
+        ->whereIn('type', ['cv', 'lettre'])
+        ->name('job-applications.download');
+    Route::patch('/recrutement/candidatures/{jobApplication}', [JobApplicationController::class, 'update'])->name('job-applications.update');
+    Route::delete('/recrutement/candidatures/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('job-applications.destroy');
+
+    Route::get('/messages',[ContactController::class, 'index'])->name('contacts.index');
     Route::patch('/messages/{contact}', [ContactController::class, 'update'])->name('contacts.update');
     Route::delete('/messages/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 });

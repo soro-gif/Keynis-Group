@@ -1,7 +1,9 @@
 import { Link, router } from '@inertiajs/react';
 import SiteLayout from '@/Layouts/SiteLayout';
+import Icon from '@/Components/Site/Icon';
 import PageHero from '@/Components/Site/PageHero';
 import Reveal from '@/Components/Motion/Reveal';
+import MediaPlaceholder from '@/Components/Site/MediaPlaceholder';
 import Pagination from '@/Components/Pagination';
 import { firstImage } from '@/utils/media';
 
@@ -21,6 +23,7 @@ export default function ProductsIndex({ products, categories, filters, relatedAs
             description="Catalogue produits Keynis : agriculture, BTP, industrie, équipements, eau & énergie, froid, matériaux et produits professionnels."
         >
             <PageHero
+                image="crops"
                 eyebrow="Produits & Marchés"
                 title="Catalogue produits Keynis"
                 description="Agriculture, BTP, industrie, équipements, eau & énergie, froid, matériaux et produits professionnels."
@@ -73,7 +76,7 @@ export default function ProductsIndex({ products, categories, filters, relatedAs
                                             {firstImage(p.images) ? (
                                                 <img src={firstImage(p.images)} alt={p.name} className="h-full w-full object-cover" />
                                             ) : (
-                                                <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">Keynis</div>
+                                                <MediaPlaceholder />
                                             )}
                                         </div>
                                         <div className="p-6">
@@ -114,7 +117,7 @@ export default function ProductsIndex({ products, categories, filters, relatedAs
                                                     {firstImage(asset.photos) ? (
                                                         <img src={firstImage(asset.photos)} alt={asset.name} className="h-full w-full object-cover" />
                                                     ) : (
-                                                        <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">Pas de photo</div>
+                                                        <MediaPlaceholder />
                                                     )}
                                                 </div>
                                                 <div className="p-6">
@@ -123,7 +126,7 @@ export default function ProductsIndex({ products, categories, filters, relatedAs
                                                     )}
                                                     <h3 className="mt-2 text-lg font-bold text-keynis-navy">{asset.name}</h3>
                                                     {asset.brand && <p className="text-sm text-slate-500">{asset.brand} {asset.model}</p>}
-                                                    {asset.location && <p className="mt-1 text-sm text-slate-500">📍 {asset.location}</p>}
+                                                    {asset.location && <p className="mt-1 flex items-center gap-1 text-sm text-slate-600"><Icon name="pin" className="h-4 w-4" />{asset.location}</p>}
                                                     <span className="mt-4 inline-block text-sm font-bold text-keynis-red">Voir les détails →</span>
                                                 </div>
                                             </Link>

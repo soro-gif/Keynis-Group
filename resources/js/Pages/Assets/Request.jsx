@@ -47,6 +47,7 @@ export default function AssetRequest({ asset }) {
             description={`Formulaire de demande pour l'actif ${asset.name} — Keynis Trading & Logistics Group.`}
         >
             <PageHero
+                image="excavator"
                 eyebrow="Location & Actifs"
                 title="Demander cet actif"
                 description="Renseignez vos coordonnées et vos besoins. Notre équipe revient vers vous rapidement pour confirmer la disponibilité et les modalités."

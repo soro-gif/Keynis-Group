@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import SiteLayout from '@/Layouts/SiteLayout';
+import Icon from '@/Components/Site/Icon';
 import PageHero from '@/Components/Site/PageHero';
 import Reveal from '@/Components/Motion/Reveal';
 
@@ -10,6 +11,7 @@ export default function ProjectsIndex({ projects }) {
             description="Un aperçu des opérations de sourcing, mobilisations logistiques et distributions réalisées par Keynis Trading & Logistics Group."
         >
             <PageHero
+                image="worksite"
                 eyebrow="Projets & Réalisations"
                 title="Nos opérations sur le terrain"
                 description="Un aperçu des sourcing, mobilisations logistiques et distributions réalisés par Keynis."
@@ -27,7 +29,7 @@ export default function ProjectsIndex({ projects }) {
                                     <p className="text-xs font-bold uppercase tracking-wide text-keynis-red">{project.client_sector}</p>
                                 )}
                                 <h3 className="mt-2 font-bold text-keynis-navy">{project.title}</h3>
-                                {project.location && <p className="mt-1 text-sm text-slate-500">📍 {project.location}</p>}
+                                {project.location && <p className="mt-1 flex items-center gap-1 text-sm text-slate-600"><Icon name="pin" className="h-4 w-4" />{project.location}</p>}
                             </Link>
                         </Reveal>
                     ))}

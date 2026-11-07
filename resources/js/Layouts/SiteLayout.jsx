@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 
 const activitiesNav = [
     { label: 'Trading & Négoce', href: '/trading', desc: 'Achat-revente, sourcing, import-export' },
@@ -18,12 +18,11 @@ const navBefore = [
 const navAfter = [
     { label: 'Produits & Marchés', href: '/produits' },
     { label: 'Partenaires', href: '/partenaires' },
-    { label: 'Market Watch', href: '/market-watch' },
-    { label: 'RFQ', href: '/rfq' },
+    { label: 'Recrutement', href: '/recrutement' },
     { label: 'Contact', href: '/contact' },
 ];
 
-const WHATSAPP_NUMBER = '+2250715258988';
+export const WHATSAPP_NUMBER ='+2250715258988';
 
 function isActive(url, href) {
     return href === '/' ? url === '/' : url.startsWith(href);
@@ -40,7 +39,15 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
     const activitiesActive = activitiesNav.some((item) => isActive(url, item.href));
 
     return (
+        <MotionConfig reducedMotion="user">
         <div className="flex min-h-screen flex-col bg-white">
+            <a
+                href="#contenu"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-keynis-navy focus:shadow-lg"
+            >
+                Aller au contenu
+            </a>
+
             <Head title={title}>
                 <meta name="description" content={description} />
                 <meta property="og:title" content={title ? `${title} | Keynis Trading & Logistics Group` : 'Keynis Trading & Logistics Group'} />
@@ -49,9 +56,9 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                 <meta property="og:image" content="/images/logo-keynis.png" />
             </Head>
 
-            <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur print:hidden">
+            <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-                    <Link href="/" className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2" aria-label="Keynis, retour à l'accueil">
                         <img
                             src="/images/logo-keynis.png"
                             alt="Keynis Trading & Logistics Group"
@@ -59,7 +66,7 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                         />
                     </Link>
 
-                    <nav className="hidden items-center gap-7 lg:flex">
+                    <nav aria-label="Navigation principale" className="hidden items-center gap-5 xl:flex xl:gap-6">
                         {navBefore.map((item) => (
                             <NavLink key={item.href} href={item.href} active={isActive(url, item.href)}>
                                 {item.label}
@@ -75,18 +82,19 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                         ))}
                     </nav>
 
-                    <Link
-                        href={user ? '/dashboard' : '/login'}
-                        className="hidden rounded-full bg-keynis-red px-5 py-2.5 text-sm font-bold text-white transition hover:bg-keynis-red-dark lg:inline-block"
-                    >
-                        {user ? user.name : 'Se connecter'}
-                    </Link>
+                    <div className="hidden items-center gap-4 xl:flex">
+                        <Link href={user ? '/dashboard' : '/login'} className="text-sm font-semibold text-keynis-navy hover:text-keynis-red-dark">
+                            {user ? user.name : 'Se connecter'}
+                        </Link>
+                        <Link href="/rfq" className="btn-primary px-5">Demander un devis</Link>
+                    </div>
 
                     <button
                         type="button"
                         onClick={() => setOpen((v) => !v)}
-                        className="inline-flex items-center rounded-md p-2 text-keynis-navy lg:hidden"
-                        aria-label="Ouvrir le menu"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-keynis-navy xl:hidden"
+                        aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+                        aria-expanded={open}
                     >
                         <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             {open ? (
@@ -105,14 +113,14 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden border-t border-slate-100 bg-white lg:hidden"
+                            className="overflow-hidden border-t border-slate-100 bg-white xl:hidden"
                         >
                             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
                                 {navBefore.map((item) => (
                                     <Link
                                         key={item.href}
                                         href={item.href}
-                                        className={`rounded-md px-3 py-2 text-sm font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-keynis-navy hover:bg-keynis-gray'}`}
+                                        className={`rounded-md px-3 py-2.5 text-base font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-keynis-navy hover:bg-keynis-gray'}`}
                                         onClick={() => setOpen(false)}
                                     >
                                         {item.label}
@@ -122,7 +130,8 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                                 <button
                                     type="button"
                                     onClick={() => setMobileActivitiesOpen((v) => !v)}
-                                    className={`flex items-center justify-between rounded-md px-3 py-2 text-sm font-semibold ${activitiesActive ? 'text-keynis-red' : 'text-keynis-navy'}`}
+                                    aria-expanded={mobileActivitiesOpen}
+                                    className={`flex items-center justify-between rounded-md px-3 py-2.5 text-base font-semibold ${activitiesActive ? 'text-keynis-red' : 'text-keynis-navy'}`}
                                 >
                                     Activités
                                     <svg className={`h-4 w-4 transition-transform ${mobileActivitiesOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -142,7 +151,7 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                                                 <Link
                                                     key={item.href}
                                                     href={item.href}
-                                                    className={`block rounded-md px-3 py-2 text-sm font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-slate-600 hover:bg-keynis-gray'}`}
+                                                    className={`block rounded-md px-3 py-2.5 text-base font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-slate-600 hover:bg-keynis-gray'}`}
                                                     onClick={() => setOpen(false)}
                                                 >
                                                     {item.label}
@@ -156,16 +165,19 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                                     <Link
                                         key={item.href}
                                         href={item.href}
-                                        className={`rounded-md px-3 py-2 text-sm font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-keynis-navy hover:bg-keynis-gray'}`}
+                                        className={`rounded-md px-3 py-2.5 text-base font-semibold ${isActive(url, item.href) ? 'bg-keynis-gray text-keynis-red' : 'text-keynis-navy hover:bg-keynis-gray'}`}
                                         onClick={() => setOpen(false)}
                                     >
                                         {item.label}
                                     </Link>
                                 ))}
 
+                                <Link href="/rfq" className="btn-primary mt-2" onClick={() => setOpen(false)}>
+                                    Demander un devis
+                                </Link>
                                 <Link
                                     href={user ? '/dashboard' : '/login'}
-                                    className="mt-2 rounded-full bg-keynis-red px-5 py-2.5 text-center text-sm font-bold text-white"
+                                    className="rounded-md px-3 py-2 text-center text-sm font-semibold text-keynis-navy"
                                     onClick={() => setOpen(false)}
                                 >
                                     {user ? user.name : 'Se connecter'}
@@ -177,6 +189,7 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
             </header>
 
             <motion.main
+                id="contenu"
                 key={url}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -189,17 +202,19 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
             <Footer />
 
             <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                href={`https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 print:hidden"
                 aria-label="Contacter Keynis sur WhatsApp"
             >
-                <svg viewBox="0 0 32 32" className="h-7 w-7" fill="currentColor">
-                    <path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.664 4.523 1.813 6.383L4 29l7.805-1.773A11.94 11.94 0 0016.004 27C22.63 27 28 21.627 28 15S22.63 3 16.004 3zm0 21.75a9.7 9.7 0 01-4.945-1.352l-.354-.21-4.633 1.051 1.031-4.516-.23-.367A9.71 9.71 0 016.25 15c0-5.38 4.375-9.75 9.754-9.75S25.75 9.62 25.75 15s-4.371 9.75-9.746 9.75zm5.36-7.293c-.293-.148-1.734-.855-2.004-.953-.27-.098-.465-.148-.66.148-.195.293-.758.953-.93 1.148-.172.195-.34.219-.633.074-.293-.148-1.238-.457-2.359-1.457-.871-.777-1.461-1.738-1.633-2.031-.172-.293-.02-.453.129-.598.133-.129.293-.34.441-.512.148-.172.195-.293.293-.488.098-.195.05-.367-.023-.512-.074-.148-.66-1.594-.906-2.184-.238-.574-.484-.496-.66-.504-.172-.008-.367-.008-.563-.008a1.08 1.08 0 00-.781.363c-.27.293-1.031 1.008-1.031 2.457s1.055 2.848 1.203 3.043c.148.195 2.078 3.172 5.031 4.449.703.305 1.25.484 1.68.617.707.223 1.348.191 1.855.117.566-.086 1.734-.707 1.98-1.395.246-.688.246-1.277.172-1.398-.074-.121-.27-.195-.563-.34z" />
+                {/* Glyphe officiel WhatsApp (tracé Simple Icons, CC0) */}
+                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
                 </svg>
             </a>
         </div>
+        </MotionConfig>
     );
 }
 
@@ -207,10 +222,11 @@ function NavLink({ href, active, children }) {
     return (
         <Link
             href={href}
-            className={`relative py-1 text-[13px] font-semibold uppercase tracking-wide transition after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-keynis-red after:transition-all ${
+            aria-current={active ? 'page' : undefined}
+            className={`relative whitespace-nowrap py-1 text-[15px] font-semibold transition after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-keynis-red after:transition-all ${
                 active
-                    ? 'text-keynis-red after:w-full'
-                    : 'text-keynis-navy after:w-0 hover:text-keynis-red hover:after:w-full'
+                    ? 'text-keynis-red-dark after:w-full'
+                    : 'text-keynis-navy after:w-0 hover:text-keynis-red-dark hover:after:w-full'
             }`}
         >
             {children}
@@ -236,10 +252,11 @@ function ActivitiesDropdown({ active }) {
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className={`relative flex items-center gap-1 py-1 text-[13px] font-semibold uppercase tracking-wide transition after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-keynis-red after:transition-all ${
+                aria-expanded={open}
+                className={`relative flex items-center gap-1 py-1 text-[15px] font-semibold transition after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-keynis-red after:transition-all ${
                     active || open
-                        ? 'text-keynis-red after:w-full'
-                        : 'text-keynis-navy after:w-0 hover:text-keynis-red hover:after:w-full'
+                        ? 'text-keynis-red-dark after:w-full'
+                        : 'text-keynis-navy after:w-0 hover:text-keynis-red-dark hover:after:w-full'
                 }`}
             >
                 Activités
@@ -277,14 +294,14 @@ function ActivitiesDropdown({ active }) {
 
 function Footer() {
     return (
-        <footer className="bg-keynis-navy text-slate-200 print:hidden">
-            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <footer className="border-t-4 border-keynis-red bg-keynis-navy-dark text-slate-200 print:hidden">
+            <div className="site-container py-14">
                 <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                         <img
                             src="/images/logo-keynis.png"
                             alt="Keynis"
-                            className="mb-4 h-12 w-auto bg-white rounded p-1"
+                            className="mb-4 h-14 w-auto rounded-lg bg-white p-1.5"
                         />
                         <p className="text-sm text-slate-300">
                             Identifier les opportunités. Approvisionner les marchés. Organiser les flux.
@@ -292,7 +309,7 @@ function Footer() {
                     </div>
 
                     <div>
-                        <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">Activités</h3>
+                        <h3 className="mb-4 text-lg font-bold text-white">Activités</h3>
                         <ul className="space-y-2 text-sm text-slate-300">
                             <li><Link href="/trading" className="hover:text-white">Trading & Négoce</Link></li>
                             <li><Link href="/commodities" className="hover:text-white">Commodities & Agribusiness</Link></li>
@@ -303,23 +320,25 @@ function Footer() {
                     </div>
 
                     <div>
-                        <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">Ressources</h3>
+                        <h3 className="mb-4 text-lg font-bold text-white">Ressources</h3>
                         <ul className="space-y-2 text-sm text-slate-300">
                             <li><Link href="/produits" className="hover:text-white">Produits & Marchés</Link></li>
                             <li><Link href="/partenaires" className="hover:text-white">Partenaires</Link></li>
                             <li><Link href="/market-watch" className="hover:text-white">Market Watch</Link></li>
                             <li><Link href="/projets" className="hover:text-white">Projets & Réalisations</Link></li>
                             <li><Link href="/ressources" className="hover:text-white">Ressources</Link></li>
+                            <li><Link href="/recrutement" className="hover:text-white">Recrutement</Link></li>
                         </ul>
                     </div>
 
                     <div>
-                        <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">Contact</h3>
+                        <h3 className="mb-4 text-lg font-bold text-white">Contact</h3>
                         <ul className="space-y-2 text-sm text-slate-300">
-                            <li>Abidjan, Côte d'Ivoire</li>
-                            <li>contact@keynisgroup.ci</li>
+                            <li>Angré Les Oscars, Cocody, Abidjan</li>
+                            <li><a href="tel:+2252722584016" className="hover:text-white">+225 27 22 58 40 16</a></li>
+                            <li><a href="mailto:contact@keynisgroup.ci" className="hover:text-white">contact@keynisgroup.ci</a></li>
                             <li>
-                                <Link href="/rfq" className="font-semibold text-keynis-red hover:text-white">
+                                <Link href="/rfq" className="font-semibold text-white underline underline-offset-4 hover:no-underline">
                                     Faire une demande RFQ →
                                 </Link>
                             </li>

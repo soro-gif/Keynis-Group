@@ -52,8 +52,6 @@ export default function Contact() {
             <BrandStyles />
 
             <section className="relative isolate overflow-hidden px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24" style={{ backgroundColor: COLORS.grisPortuaire }}>
-                <ContactBackdrop />
-
                 <div
                     className="relative mx-auto grid max-w-[1120px] overflow-hidden rounded-[2px] lg:grid-cols-[1.03fr_0.97fr]"
                     style={{ backgroundColor: COLORS.blanc, boxShadow: '0 22px 55px rgba(6,16,58,0.13)' }}
@@ -139,7 +137,7 @@ function ContactForm() {
     }
 
     return (
-        <div className="flex items-center px-7 py-12 sm:px-12 lg:px-14 lg:py-16" style={{ backgroundColor: '#D9DCE3' }}>
+        <div className="flex items-center border-t border-slate-200 px-7 py-12 sm:px-12 lg:border-l lg:border-t-0 lg:px-14 lg:py-16">
             <form onSubmit={submit} noValidate className="w-full">
                 <div className="mb-8 flex items-center justify-between gap-5">
                     <div>
@@ -208,8 +206,8 @@ function ContactForm() {
                             placeholder="Décrivez votre demande : marchandise, origine, destination, volume et échéance…"
                             aria-invalid={Boolean(errors.message)}
                             aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                            className="w-full resize-y rounded-lg border-0 bg-white px-5 py-4 text-[15px] leading-6 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
-                            style={{ color: COLORS.encre, outlineColor: COLORS.rouge, fontFamily: FONT_BODY }}
+                            className="w-full resize-y rounded-lg border border-slate-200 bg-keynis-gray px-5 py-4 transition-colors focus:bg-white text-[15px] leading-6 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
+                            style={{ color: COLORS.encre, fontFamily: FONT_BODY }}
                         />
                         {errors.message && <ErrorMessage id="contact-message-error">{errors.message}</ErrorMessage>}
                     </div>
@@ -246,8 +244,8 @@ function FormInput({ id, type = 'text', label, placeholder, value, onChange, err
                 placeholder={placeholder}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
-                className="w-full rounded-lg border-0 bg-white px-5 py-4 text-[15px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
-                style={{ color: COLORS.encre, outlineColor: COLORS.rouge, fontFamily: FONT_BODY }}
+                className="w-full rounded-lg border border-slate-200 bg-keynis-gray px-5 py-4 transition-colors focus:bg-white text-[15px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
+                style={{ color: COLORS.encre, fontFamily: FONT_BODY }}
             />
             {error && <ErrorMessage id={`${id}-error`}>{error}</ErrorMessage>}
         </div>
@@ -256,17 +254,6 @@ function FormInput({ id, type = 'text', label, placeholder, value, onChange, err
 
 function ErrorMessage({ id, children }) {
     return <p id={id} className="mt-1.5 text-xs" style={{ color: COLORS.rouge, fontFamily: FONT_BODY }}>{children}</p>;
-}
-
-function ContactBackdrop() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 1440 760" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full opacity-100">
-            <path d="M0 0h510c80 55 115 112 100 173-19 76-111 78-174 31C330 126 227 86 0 172V0Z" fill={COLORS.rouge} opacity="0.92" />
-            <path d="M1055 0h385v232c-117 26-207 6-266-60-43-48-82-106-119-172Z" fill={COLORS.marineProfond} opacity="0.9" />
-            <path d="M1138 181c88 32 171 42 302 15v74c-135 30-235 16-324-25l22-64Z" fill={COLORS.rouge} opacity="0.9" />
-            <path d="M1110 0c74 86 122 133 330 102" fill="none" stroke="white" strokeOpacity="0.42" strokeWidth="5" />
-        </svg>
-    );
 }
 
 function ContactIcon({ name, className = 'h-[18px] w-[18px]' }) {

@@ -11,6 +11,7 @@ export default function MarketWatchIndex({ articles }) {
             description="Veille et intelligence commerciale Keynis : prix, tendances, opportunités et analyses sur les marchés suivis."
         >
             <PageHero
+                image="containers"
                 eyebrow="Market Watch"
                 title="Veille et intelligence commerciale"
                 description="Prix, tendances, opportunités et analyses sur les marchés suivis par Keynis."

@@ -1,15 +1,24 @@
 import { motion } from 'motion/react';
+import Photo from '@/Components/Site/Photo';
 
-export default function PageHero({ eyebrow, title, description }) {
+export default function PageHero({ eyebrow, title, description, image = 'port-aerial', imagePosition = 'center' }) {
     return (
-        <div className="overflow-hidden bg-keynis-navy print:hidden">
-            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="relative isolate overflow-hidden bg-keynis-navy-dark print:hidden">
+            <Photo
+                name={image}
+                priority
+                className="absolute inset-0 -z-20 h-full w-full object-cover"
+                style={{ objectPosition: imagePosition }}
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-keynis-navy-dark/95 via-keynis-navy-dark/85 to-keynis-navy-dark/75 lg:to-keynis-navy-dark/50" />
+
+            <div className="site-container py-20 lg:py-28">
                 {eyebrow && (
                     <motion.p
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4 }}
-                        className="mb-3 text-sm font-bold uppercase tracking-widest text-keynis-red"
+                        className="eyebrow-dark mb-4"
                     >
                         {eyebrow}
                     </motion.p>
@@ -18,7 +27,7 @@ export default function PageHero({ eyebrow, title, description }) {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.05 }}
-                    className="max-w-3xl text-3xl font-extrabold text-white sm:text-4xl"
+                    className="max-w-3xl text-4xl font-bold leading-tight text-white sm:text-5xl"
                 >
                     {title}
                 </motion.h1>
@@ -27,7 +36,7 @@ export default function PageHero({ eyebrow, title, description }) {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.12 }}
-                        className="mt-4 max-w-2xl text-lg text-slate-300"
+                        className="mt-5 max-w-2xl text-lg text-slate-200"
                     >
                         {description}
                     </motion.p>

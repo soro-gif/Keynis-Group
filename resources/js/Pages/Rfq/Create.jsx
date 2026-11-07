@@ -71,6 +71,7 @@ export default function RfqCreate({ presetType, presetSubject }) {
             description="Envoyez votre demande, offre ou proposition de partenariat à Keynis Trading & Logistics Group."
         >
             <PageHero
+                image="warehouse"
                 eyebrow={categoryLabel ? `RFQ · ${categoryLabel}` : 'RFQ'}
                 title="Faites-nous part de votre besoin"
                 description="Décrivez votre demande, notre équipe reviendra vers vous rapidement avec une réponse adaptée."

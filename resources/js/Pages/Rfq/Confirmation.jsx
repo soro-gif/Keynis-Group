@@ -26,6 +26,7 @@ export default function RfqConfirmation({ submission }) {
             description="Récapitulatif de votre demande envoyée à Keynis Trading & Logistics Group."
         >
             <PageHero
+                image="warehouse"
                 eyebrow="Confirmation"
                 title="Votre demande a bien été envoyée"
                 description="Notre équipe reviendra vers vous rapidement. Conservez cette fiche comme preuve de votre demande."

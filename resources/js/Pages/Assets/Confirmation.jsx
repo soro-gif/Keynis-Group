@@ -42,6 +42,7 @@ export default function AssetConfirmation({ submission }) {
             description="Récapitulatif de votre actif soumis à Keynis Trading & Logistics Group."
         >
             <PageHero
+                image="excavator"
                 eyebrow="Confirmation"
                 title="Votre actif a bien été soumis"
                 description="Notre équipe le validera avant publication. Conservez cette fiche comme preuve de votre soumission."

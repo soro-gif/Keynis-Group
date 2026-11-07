@@ -35,6 +35,7 @@ export default function PartnersIndex({ partners }) {
             description="Le réseau structuré de partenaires Keynis : producteurs, coopératives, fabricants, fournisseurs, transporteurs et distributeurs."
         >
             <PageHero
+                image="handshake"
                 eyebrow="Partenaires"
                 title="Un réseau structuré de partenaires"
                 description="Producteurs, coopératives, fabricants, fournisseurs, transporteurs et distributeurs."

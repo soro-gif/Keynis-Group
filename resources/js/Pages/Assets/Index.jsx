@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import SiteLayout from '@/Layouts/SiteLayout';
-import PageHero from '@/Components/Site/PageHero';
+import Icon from '@/Components/Site/Icon';
+import Photo from '@/Components/Site/Photo';
 import Reveal from '@/Components/Motion/Reveal';
+import MediaPlaceholder from '@/Components/Site/MediaPlaceholder';
 import ImageField from '@/Components/Form/ImageField';
 import StepIndicator from '@/Components/Form/StepIndicator';
 import StepNav from '@/Components/Form/StepNav';
 import { isStepValid } from '@/utils/steps';
 import { firstImage } from '@/utils/media';
+import { assetPrice, whatsappLink } from '@/utils/assets';
 
 const vehicleCategories = ['Berline de prestige', 'Toyota 4x4', 'Pick Up', 'Autre'];
 const availableDaysOptions = ['Lundi–Vendredi', 'Week-end', 'Tous les jours'];
@@ -24,11 +27,17 @@ const documentOptions = [
 ];
 
 const families = [
-    { value: 'vehicules', label: 'Véhicules' },
-    { value: 'engins_btp', label: 'Engins BTP' },
-    { value: 'machines_agricoles', label: 'Machines agricoles' },
-    { value: 'equipements', label: 'Équipements' },
-    { value: 'infrastructures', label: 'Infrastructures' },
+    { value: 'vehicules', label: 'Véhicules', icon: 'car', image: 'truck' },
+    { value: 'engins_btp', label: 'Engins BTP', icon: 'truck', image: 'excavator' },
+    { value: 'machines_agricoles', label: 'Machines agricoles', icon: 'leaf', image: 'fields' },
+    { value: 'equipements', label: 'Équipements', icon: 'cog', image: 'worksite' },
+    { value: 'infrastructures', label: 'Infrastructures', icon: 'building', image: 'warehouse' },
+];
+
+const tabs = [
+    ['parcourir', 'Parcourir les actifs', 'search'],
+    ['recherche', 'Je recherche un actif', 'target'],
+    ['propose', 'Je propose un actif', 'briefcase'],
 ];
 
 export default function AssetsIndex({ assets, categories, filters }) {
@@ -36,118 +45,370 @@ export default function AssetsIndex({ assets, categories, filters }) {
     const requestedTab = initialParams?.get('tab');
     const requestedFamily = initialParams?.get('family');
     const [tab, setTab] = useState(['parcourir', 'recherche', 'propose'].includes(requestedTab) ? requestedTab : 'parcourir');
+    const family = families.find((f) => f.value === (filters?.family ?? requestedFamily));
 
     return (
         <SiteLayout
             title="Location & Mobilisation d'actifs"
             description="Keynis connecte propriétaires d'actifs et entreprises ayant des besoins de mobilisation : véhicules, engins BTP, machines agricoles et infrastructures."
         >
-            <PageHero
-                eyebrow="Location & Actifs"
-                title="Véhicules, engins BTP, machines et infrastructures"
-                description="Keynis connecte propriétaires d'actifs et entreprises ayant des besoins de mobilisation."
-            />
+            <AssetsHero family={family} filters={filters} onSearch={() => setTab('parcourir')} />
 
-            <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-                <div className="flex flex-wrap gap-2 border-b border-slate-200">
-                    {[
-                        ['parcourir', 'Parcourir les actifs'],
-                        ['recherche', 'Je recherche un actif'],
-                        ['propose', 'Je propose un actif'],
-                    ].map(([key, label]) => (
+            <section className="site-container pb-20">
+                <div
+                    role="tablist"
+                    aria-label="Location & Actifs"
+                    className="relative z-10 mx-auto -mt-8 flex max-w-3xl flex-col gap-1 rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-slate-200 sm:flex-row"
+                >
+                    {tabs.map(([key, label, icon]) => (
                         <button
                             key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === key}
                             onClick={() => setTab(key)}
-                            className={`px-4 py-3 text-sm font-bold ${tab === key ? 'border-b-2 border-keynis-red text-keynis-red' : 'text-slate-500'}`}
+                            className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors duration-200 ${tab === key ? 'bg-keynis-navy text-white' : 'text-slate-600 hover:bg-keynis-gray hover:text-keynis-navy'}`}
                         >
+                            <Icon name={icon} className="h-5 w-5" />
                             {label}
                         </button>
                     ))}
                 </div>
 
                 {tab === 'parcourir' && (
-                    <BrowseAssets assets={assets} categories={categories} filters={filters} />
+                    <BrowseAssets assets={assets} filters={filters} onRequest={() => setTab('recherche')} />
                 )}
-                {tab === 'recherche' && <SearchAssetForm categories={categories} initialFamily={requestedFamily} />}
+                {tab === 'recherche' && <SearchAssetForm initialFamily={requestedFamily ?? filters?.family} />}
                 {tab === 'propose' && <ProposeAssetForm categories={categories} initialFamily={requestedFamily} />}
             </section>
         </SiteLayout>
     );
 }
 
-function BrowseAssets({ assets, categories, filters }) {
-    function filterByFamily(family) {
-        router.get('/actifs', { ...filters, family: family || undefined, category: undefined }, { preserveState: true });
+function AssetsHero({ family, filters, onSearch }) {
+    const [q, setQ] = useState(filters?.q ?? '');
+    const [selectedFamily, setSelectedFamily] = useState(family?.value ?? '');
+    const isVehicle = family?.value === 'vehicules';
+
+    function search(nextFamily = selectedFamily) {
+        onSearch();
+        router.get(
+            '/actifs',
+            { family: nextFamily || undefined, q: q.trim() || undefined },
+            { preserveState: true, preserveScroll: true },
+        );
+    }
+
+    function pickFamily(value) {
+        const next = selectedFamily === value ? '' : value;
+        setSelectedFamily(next);
+        search(next);
     }
 
     return (
-        <div className="mt-8">
-            <div className="mb-6 flex flex-wrap gap-2">
-                <button
-                    onClick={() => filterByFamily(null)}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold ${!filters?.family ? 'bg-keynis-navy text-white' : 'bg-keynis-gray text-slate-600'}`}
+        <section className="relative isolate overflow-hidden bg-keynis-navy-dark print:hidden">
+            <Photo
+                name={family?.image ?? 'excavator'}
+                priority
+                className="absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-keynis-navy-dark/90 via-keynis-navy-dark/75 to-keynis-navy-dark/95" />
+
+            <div className="site-container pb-24 pt-16 text-center lg:pb-28 lg:pt-20">
+                <p className="eyebrow-dark mb-4 justify-center">Location & Actifs</p>
+                <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
+                    {isVehicle ? (
+                        <>Location de <span className="text-keynis-red">véhicules</span> en Côte d'Ivoire</>
+                    ) : (
+                        <>Véhicules, engins BTP, <span className="text-keynis-red">machines</span> et infrastructures</>
+                    )}
+                </h1>
+                <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-200">
+                    {isVehicle
+                        ? 'Berlines de prestige, 4x4 et pick-up, avec ou sans chauffeur, mobilisés auprès de propriétaires vérifiés.'
+                        : "Keynis connecte propriétaires d'actifs et entreprises ayant des besoins de mobilisation."}
+                </p>
+
+                <form
+                    role="search"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        search();
+                    }}
+                    className="mx-auto mt-10 flex max-w-4xl flex-col gap-3 rounded-2xl bg-white p-3 text-left shadow-2xl sm:flex-row"
                 >
-                    Toutes catégories
-                </button>
-                {families.map((f) => (
-                    <button
-                        key={f.value}
-                        onClick={() => filterByFamily(f.value)}
-                        className={`rounded-full px-4 py-2 text-sm font-semibold ${filters?.family === f.value ? 'bg-keynis-navy text-white' : 'bg-keynis-gray text-slate-600'}`}
+                    <label htmlFor="asset-family" className="sr-only">Catégorie</label>
+                    <select
+                        id="asset-family"
+                        value={selectedFamily}
+                        onChange={(e) => setSelectedFamily(e.target.value)}
+                        className="input min-h-[48px] sm:w-56"
                     >
-                        {f.label}
+                        <option value="">Toutes catégories</option>
+                        {families.map((f) => (
+                            <option key={f.value} value={f.value}>{f.label}</option>
+                        ))}
+                    </select>
+                    <label htmlFor="asset-q" className="sr-only">Marque, modèle ou ville</label>
+                    <input
+                        id="asset-q"
+                        type="search"
+                        value={q}
+                        onChange={(e) => setQ(e.target.value)}
+                        placeholder="Marque, modèle ou ville (ex : Toyota, Abidjan)"
+                        className="input min-h-[48px] flex-1"
+                    />
+                    <button
+                        type="submit"
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-keynis-red px-6 text-sm font-bold text-white transition-colors duration-200 hover:bg-keynis-red-dark"
+                    >
+                        <Icon name="search" className="h-5 w-5" />
+                        Rechercher
                     </button>
-                ))}
+                </form>
+
+                <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-4 gap-y-6 sm:gap-x-8">
+                    {families.map((f) => {
+                        const active = selectedFamily === f.value;
+                        return (
+                            <li key={f.value}>
+                                <button
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => pickFamily(f.value)}
+                                    className="group flex w-24 flex-col items-center gap-2 text-sm font-semibold text-white"
+                                >
+                                    <span
+                                        className={`flex h-16 w-16 items-center justify-center rounded-full border-2 transition-colors duration-200 sm:h-20 sm:w-20 ${active ? 'border-keynis-red bg-keynis-red' : 'border-white/80 group-hover:border-keynis-red group-hover:bg-white/10'}`}
+                                    >
+                                        <Icon name={f.icon} className="h-8 w-8" />
+                                    </span>
+                                    {f.label}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+        </section>
+    );
+}
+
+function BrowseAssets({ assets, filters, onRequest }) {
+    const familyLabel = families.find((f) => f.value === filters?.family)?.label;
+    const hasFeatured = assets.current_page === 1 && assets.data.length >= 3;
+
+    return (
+        <div className="mt-14">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="eyebrow">{familyLabel ?? 'Tous les actifs'}</p>
+                    <h2 className="mt-3 text-3xl font-bold text-keynis-navy sm:text-4xl">
+                        {filters?.q ? `Résultats pour « ${filters.q} »` : 'Disponibles à la location'}
+                    </h2>
+                </div>
+                <p className="text-sm font-semibold text-slate-500">
+                    {assets.total} {assets.total > 1 ? 'actifs' : 'actif'}
+                </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {assets.data.map((asset, i) => (
-                    <Reveal key={asset.id} index={i} className="overflow-hidden rounded-2xl border border-slate-200">
-                        <Link href={`/actifs/${asset.id}`} className="block h-full transition hover:border-keynis-red hover:shadow-lg">
-                            <div className="aspect-[4/3] w-full bg-keynis-gray">
-                                {firstImage(asset.photos) ? (
-                                    <img src={firstImage(asset.photos)} alt={asset.name} className="h-full w-full object-cover" />
-                                ) : (
-                                    <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">Pas de photo</div>
-                                )}
-                            </div>
-                            <div className="p-6">
-                                {asset.category && (
-                                    <p className="text-xs font-bold uppercase tracking-wide text-keynis-red">{asset.category.name}</p>
-                                )}
-                                <h3 className="mt-2 text-lg font-bold text-keynis-navy">{asset.name}</h3>
-                                {asset.brand && <p className="text-sm text-slate-500">{asset.brand} {asset.model}</p>}
-                                {asset.location && <p className="mt-1 text-sm text-slate-500">📍 {asset.location}</p>}
-                                <span className="mt-4 inline-block text-sm font-bold text-keynis-red">Voir les détails →</span>
-                            </div>
-                        </Link>
-                    </Reveal>
-                ))}
-            </div>
-
-            {assets.data.length === 0 && (
-                <p className="text-slate-500">Aucun actif publié pour le moment.</p>
+            {assets.data.length > 0 ? (
+                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {assets.data.map((asset, i) => {
+                        const featured = hasFeatured && i === 0;
+                        return (
+                            <Reveal key={asset.id} index={i} className={featured ? 'sm:col-span-2 lg:row-span-2' : ''}>
+                                <AssetCard asset={asset} featured={featured} />
+                            </Reveal>
+                        );
+                    })}
+                </div>
+            ) : (
+                <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-keynis-gray/60 px-6 py-14 text-center">
+                    <Icon name="search" className="mx-auto h-10 w-10 text-slate-400" />
+                    <p className="mt-4 text-lg font-bold text-keynis-navy">Aucun actif ne correspond à votre recherche</p>
+                    <p className="mx-auto mt-2 max-w-md text-slate-600">
+                        Décrivez votre besoin : notre équipe mobilise son réseau de propriétaires pour vous.
+                    </p>
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        <button
+                            type="button"
+                            onClick={onRequest}
+                            className="rounded-full bg-keynis-red px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-keynis-red-dark"
+                        >
+                            Je recherche un actif
+                        </button>
+                        {(filters?.family || filters?.q) && (
+                            <Link
+                                href="/actifs"
+                                className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-keynis-navy transition-colors hover:border-keynis-navy"
+                            >
+                                Voir tous les actifs
+                            </Link>
+                        )}
+                    </div>
+                </div>
             )}
+
+            <Pagination links={assets.links} />
         </div>
+    );
+}
+
+function AssetCard({ asset, featured }) {
+    const photo = firstImage(asset.photos);
+    const photoCount = asset.photos?.length ?? 0;
+    const price = assetPrice(asset);
+    const subtitle = [asset.brand, asset.model].filter(Boolean).join(' ');
+
+    return (
+        <Link
+            href={`/actifs/${asset.id}`}
+            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-keynis-red/40 hover:shadow-xl"
+        >
+            <div className={`relative overflow-hidden bg-keynis-gray ${featured ? 'aspect-[4/3] lg:aspect-auto lg:min-h-[22rem] lg:flex-1' : 'aspect-[4/3]'}`}>
+                {photo ? (
+                    <img
+                        src={photo}
+                        alt={asset.name}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <div className="absolute inset-0"><MediaPlaceholder /></div>
+                )}
+                <span className="absolute -left-11 top-6 w-44 -rotate-45 bg-keynis-red py-1 text-center text-xs font-bold uppercase tracking-wide text-white shadow-md">
+                    Disponible
+                </span>
+                {asset.category && (
+                    <span className="absolute bottom-3 left-3 rounded-md bg-white/90 px-2.5 py-1 text-xs font-bold text-keynis-navy backdrop-blur">
+                        {asset.category.name}
+                    </span>
+                )}
+                {photoCount > 1 && (
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-xs font-semibold text-white">
+                        <Icon name="image" className="h-4 w-4" />
+                        {photoCount}
+                    </span>
+                )}
+            </div>
+
+            <div className="flex flex-col p-5">
+                <h3 className={`truncate font-bold text-keynis-navy ${featured ? 'text-xl lg:text-2xl' : 'text-lg'}`} title={asset.name}>
+                    {asset.name}
+                </h3>
+                {subtitle && <p className="mt-0.5 truncate text-sm text-slate-500">{subtitle}</p>}
+
+                <p className="mt-3 truncate text-2xl font-extrabold text-keynis-navy">
+                    {price ? (
+                        <>
+                            {price.amount}
+                            {price.unit && <span className="ml-1 text-sm font-semibold text-slate-500">{price.unit}</span>}
+                        </>
+                    ) : (
+                        <span className="text-keynis-red">Sur devis</span>
+                    )}
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                    {asset.year && (
+                        <span className="rounded-md bg-keynis-red px-2.5 py-1 text-xs font-bold text-white">{asset.year}</span>
+                    )}
+                    {asset.transmission && <span>{asset.transmission}</span>}
+                    {asset.location && (
+                        <span className="inline-flex items-center gap-1">
+                            <Icon name="pin" className="h-4 w-4" />
+                            {asset.location}
+                        </span>
+                    )}
+                    <span className="ml-auto font-bold text-keynis-red transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                </div>
+            </div>
+        </Link>
+    );
+}
+
+function Pagination({ links }) {
+    if (!links || links.length <= 3) return null;
+
+    return (
+        <nav aria-label="Pagination" className="mt-12 flex flex-wrap justify-center gap-2">
+            {links.map((link, i) => {
+                const className = `min-w-[44px] rounded-lg px-3 py-2.5 text-center text-sm font-semibold ${link.active ? 'bg-keynis-navy text-white' : 'bg-keynis-gray text-slate-600'}`;
+                return link.url ? (
+                    <Link
+                        key={i}
+                        href={link.url}
+                        aria-current={link.active ? 'page' : undefined}
+                        className={`${className} transition-colors hover:bg-keynis-navy hover:text-white`}
+                        dangerouslySetInnerHTML={{ __html: link.label }}
+                    />
+                ) : (
+                    <span key={i} className={`${className} opacity-50`} dangerouslySetInnerHTML={{ __html: link.label }} />
+                );
+            })}
+        </nav>
     );
 }
 
 function SearchAssetForm({ initialFamily }) {
     const isVehicle = initialFamily === 'vehicules';
+    const steps = [
+        [
+            'document',
+            'Décrivez votre besoin',
+            isVehicle
+                ? "Catégorie de véhicule, période, zone d'intervention, avec ou sans chauffeur."
+                : 'Catégorie, localisation, période et caractéristiques attendues.',
+        ],
+        ['network', 'Nous mobilisons notre réseau', 'Notre équipe sollicite les propriétaires référencés et vérifie les disponibilités.'],
+        ['check', 'Recevez une proposition', 'Une offre adaptée vous est transmise, avec tarif et conditions de mise à disposition.'],
+    ];
 
     return (
-        <div className="mt-8 max-w-2xl rounded-2xl bg-keynis-gray p-8">
-            <p className="text-slate-600">
-                {isVehicle
-                    ? "Décrivez précisément le véhicule recherché (catégorie, période, zone d'intervention, avec ou sans chauffeur) via notre formulaire de demande RFQ. Notre équipe mobilisera son réseau de propriétaires de véhicules."
-                    : "Décrivez précisément l'actif recherché (catégorie, localisation, période, caractéristiques) via notre formulaire de demande RFQ. Notre équipe mobilisera son réseau de propriétaires."}
-            </p>
-            <Link
-                href={isVehicle ? '/rfq?type=recherche_actif&subject=V%C3%A9hicule' : '/rfq?type=recherche_actif'}
-                className="mt-6 inline-block rounded-full bg-keynis-red px-6 py-3 text-sm font-bold text-white hover:bg-keynis-red-dark"
-            >
-                {isVehicle ? 'Demander un véhicule' : 'Rechercher un actif'}
-            </Link>
+        <div className="mt-14 grid gap-8 lg:grid-cols-5">
+            <div className="rounded-2xl bg-keynis-navy p-8 text-white lg:col-span-2">
+                <p className="eyebrow-dark">Demande RFQ</p>
+                <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
+                    {isVehicle ? 'Vous cherchez un véhicule ?' : 'Vous cherchez un actif ?'}
+                </h2>
+                <p className="mt-4 text-slate-200">
+                    {isVehicle
+                        ? "Décrivez précisément le véhicule recherché (catégorie, période, zone d'intervention, avec ou sans chauffeur) via notre formulaire de demande RFQ. Notre équipe mobilisera son réseau de propriétaires de véhicules."
+                        : "Décrivez précisément l'actif recherché (catégorie, localisation, période, caractéristiques) via notre formulaire de demande RFQ. Notre équipe mobilisera son réseau de propriétaires."}
+                </p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                    <Link
+                        href={isVehicle ? '/rfq?type=recherche_actif&subject=V%C3%A9hicule' : '/rfq?type=recherche_actif'}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-keynis-red px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-keynis-red-dark"
+                    >
+                        {isVehicle ? 'Demander un véhicule' : 'Rechercher un actif'}
+                    </Link>
+                    <a
+                        href={whatsappLink(isVehicle ? 'Bonjour Keynis, je recherche un véhicule.' : 'Bonjour Keynis, je recherche un actif.')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+                    >
+                        Écrire sur WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <ol className="grid gap-4 lg:col-span-3">
+                {steps.map(([icon, title, text], i) => (
+                    <li key={title} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6">
+                        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-keynis-red/10 text-keynis-red">
+                            <Icon name={icon} />
+                        </span>
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-keynis-red">Étape {i + 1}</p>
+                            <h3 className="mt-1 font-bold text-keynis-navy">{title}</h3>
+                            <p className="mt-1 text-sm text-slate-600">{text}</p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
         </div>
     );
 }
