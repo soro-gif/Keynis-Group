@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\JobApplicationSubmitted;
 use App\Models\JobApplication;
 use App\Models\JobOffer;
+use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -31,6 +32,7 @@ class CareerController extends Controller
         abort_unless($jobOffer->is_published, 404);
 
         return Inertia::render('Careers/Show', [
+            'seo' => Seo::for(request(), "{$jobOffer->title} — Recrutement", $jobOffer->summary),
             'offer' => $jobOffer,
             'others' => JobOffer::open()
                 ->where('id', '!=', $jobOffer->id)

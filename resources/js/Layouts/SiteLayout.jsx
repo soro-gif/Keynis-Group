@@ -36,6 +36,7 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
     const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
     const { url, props } = usePage();
     const user = props.auth?.user;
+    const seo = props.seo ?? {};
     const activitiesActive = activitiesNav.some((item) => isActive(url, item.href));
 
     return (
@@ -53,7 +54,14 @@ export default function SiteLayout({ title, description = DEFAULT_DESCRIPTION, c
                 <meta property="og:title" content={title ? `${title} | Keynis Trading & Logistics Group` : 'Keynis Trading & Logistics Group'} />
                 <meta property="og:description" content={description} />
                 <meta property="og:type" content="website" />
-                <meta property="og:image" content="/images/logo-keynis.png" />
+                <meta property="og:site_name" content="Keynis Trading & Logistics Group" />
+                <meta property="og:locale" content="fr_FR" />
+                <meta property="og:image" content={seo.image ?? '/images/logo-keynis.png'} />
+                {/* Canonical et robots calculés côté serveur (App\Support\Seo) : on les répète ici car
+                    Inertia retire les balises « inertia » du HTML initial à l'hydratation. */}
+                {seo.canonical && <link rel="canonical" href={seo.canonical} />}
+                {seo.canonical && <meta property="og:url" content={seo.canonical} />}
+                {seo.robots && <meta name="robots" content={seo.robots} />}
             </Head>
 
             <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">

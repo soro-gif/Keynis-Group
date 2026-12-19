@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Asset;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,6 +76,7 @@ class ProductController extends Controller
             ->get(['id', 'name', 'slug', 'images']);
 
         return Inertia::render('Products/Show', [
+            'seo' => Seo::for(request(), $product->name, $product->description ?: "{$product->name} — découvrez ce produit proposé par Keynis Trading & Logistics Group."),
             'product' => $product,
             'related' => $related,
         ]);

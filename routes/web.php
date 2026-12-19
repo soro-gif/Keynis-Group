@@ -11,6 +11,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RfqController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -43,7 +44,7 @@ Route::get('/recrutement', [CareerController::class, 'index'])->name('careers.in
 Route::post('/recrutement/candidature', [CareerController::class, 'apply'])->name('careers.apply')->middleware('throttle:5,1');
 Route::get('/recrutement/{jobOffer:slug}', [CareerController::class, 'show'])->name('careers.show');
 
-Route::get('/market-watch',[MarketWatchController::class, 'index'])->name('market-watch.index');
+Route::get('/market-watch', [MarketWatchController::class, 'index'])->name('market-watch.index');
 Route::get('/market-watch/{slug}', [MarketWatchController::class, 'show'])->name('market-watch.show');
 
 Route::get('/projets', [ProjectController::class, 'index'])->name('projects.index');
@@ -73,10 +74,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/sitemap.xml', function () {
-    return response()->view('sitemap')
-        ->header('Content-Type', 'application/xml');
-});
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
