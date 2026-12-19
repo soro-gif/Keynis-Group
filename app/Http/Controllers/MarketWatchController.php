@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MarketWatchArticle;
+use App\Support\Seo;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,6 +25,7 @@ class MarketWatchController extends Controller
             ->firstOrFail();
 
         return Inertia::render('MarketWatch/Show', [
+            'seo' => Seo::for(request(), $article->title, $article->excerpt ?: "{$article->title} — Market Watch Keynis Trading & Logistics Group."),
             'article' => $article,
         ]);
     }

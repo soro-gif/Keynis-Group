@@ -10,6 +10,7 @@ use App\Mail\VehicleRfqSubmitted;
 use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\Rfq;
+use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -64,6 +65,7 @@ class AssetController extends Controller
             ->get(['id', 'name', 'brand', 'model', 'year', 'photos', 'price_per_day', 'price_per_mission', 'indicative_price']);
 
         return Inertia::render('Assets/Show', [
+            'seo' => Seo::for(request(), $asset->name, $asset->description ?: "{$asset->name} — actif proposé à la location via Keynis Trading & Logistics Group."),
             'asset' => $asset,
             'related' => $related,
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -34,6 +35,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // Detail pages override this with their own 'seo' prop.
+            'seo' => fn () => Seo::for($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],
